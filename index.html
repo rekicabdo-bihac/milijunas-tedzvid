@@ -6,7 +6,28 @@
 #rotateNotice{display:none;position:fixed;inset:0;z-index:999999;background:linear-gradient(135deg,#030819,#092c75);color:white;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;font:bold 22px Arial,sans-serif}#rotateNotice .phone{font-size:65px;animation:turnPhone 2.5s ease-in-out infinite alternate}@keyframes turnPhone{to{transform:rotate(90deg)}}#rotateNotice button{margin-top:18px;background:#ffd43b;border:0;border-radius:25px;padding:12px 20px;color:#121b38;font-weight:bold}
 @media(orientation:landscape){#stage{min-height:100dvh}.layout{grid-template-columns:minmax(0,1fr) clamp(90px,15vw,165px)}.answer{font-size:clamp(12px,1.45vw,19px)}.question{font-size:clamp(15px,2vw,25px)}}
 @media (orientation:portrait){.layout{grid-template-columns:minmax(0,1fr) 72px;gap:5px}.step{font-size:9px;padding:4px 1px}.answers{grid-template-columns:1fr;gap:7px}.answer{min-height:44px;font-size:clamp(12px,3.3vw,17px);padding:9px 12px}.question{font-size:clamp(16px,4vw,23px);min-height:75px}.tools{gap:5px}.tools .btn{padding:7px 9px;font-size:12px}#stage{padding:8px}.header{flex-wrap:wrap}}
-</style></head><body><div id="stage"><div class="content"><div class="header"><div class="small">Pripremio Abdo ef. Rekić</div><button class="btn" onclick="downloadHTML()">⬇ Preuzmi HTML</button></div>
+</style><style id="mekteb-online-only-style">a[download],button[id*="download" i],button[class*="download" i],button[onclick*="download" i],a[id*="download" i],[data-tab*="download" i],[data-page*="download" i],#downloads,#download,#downloadBtn,#dl,[data-mekteb-online-hidden]{display:none!important}</style>
+<script id="mekteb-online-only-script">
+(function(){
+"use strict";
+const selector='a[download],button,a,[role="button"],input[type="button"],input[type="submit"],[data-tab],[data-page]';
+function isDownload(e){
+ if(!e||!e.getAttribute)return false;
+ const label=(e.textContent||e.value||'').trim();
+ if(/(?:poveznic|početni ekran|početni zaslon|izvještaj)/i.test(label))return false;
+ if(e.hasAttribute('download'))return true;
+ const attrs=['id','class','onclick','data-tab','data-page'].map(k=>e.getAttribute(k)||'').join(' ');
+ if(/\b(?:download\w*|dl|preuzmi\w*|saveHTML|exportHTML|saveGame)\b/i.test(attrs))return true;
+ return /^(?:[\s↓⬇⇩📥💾\uFE0F]*)(?:downloads?|preuzmi(?:te|t)?|sačuvaj HTML|spremi HTML)(?:\s|$)/i.test(label);
+}
+function hide(e){if(!isDownload(e))return;e.setAttribute('data-mekteb-online-hidden','');if(e.tagName==='A')e.removeAttribute('href');if('disabled'in e)e.disabled=true;}
+function scan(){document.querySelectorAll(selector).forEach(hide);document.querySelectorAll('audio,video').forEach(e=>{const old=e.getAttribute('controlslist')||'';if(!old.includes('nodownload'))e.setAttribute('controlslist',(old+' nodownload').trim());});}
+document.addEventListener('click',function(ev){const el=ev.target&&ev.target.closest&&ev.target.closest(selector);if(isDownload(el)){ev.preventDefault();ev.stopImmediatePropagation();}},true);
+function init(){scan();new MutationObserver(function(records){for(const r of records)for(const n of r.addedNodes){if(n.nodeType!==1)continue;if(n.matches(selector))hide(n);n.querySelectorAll(selector).forEach(hide);const media=n.matches('audio,video')?[n]:Array.from(n.querySelectorAll('audio,video'));for(const e of media){const old=e.getAttribute('controlslist')||'';if(!old.includes('nodownload'))e.setAttribute('controlslist',(old+' nodownload').trim());}}}).observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+</head><body><div id="stage"><div class="content"><div class="header"><div class="small">Pripremio Abdo ef. Rekić</div><button class="btn" onclick="downloadHTML()">⬇ Preuzmi HTML</button></div>
 <section id="menu" class="menu"><div class="center"><div class="logo">MEKTEBSKI<br>MILIJUNAŠ</div><p>Tedžvidska pravila · 8 oblasti</p><p style="font-size:clamp(19px,3vw,27px);font-weight:800;color:#ffdb4a;margin:14px 0">🎯 KVIZ IMA 15 PITANJA</p><p class="small" id="count"></p></div><div class="menuButtons"><button class="btn" onclick="start()">▶ POKRENI IGRU</button><button class="btn" onclick="show('scores');showScores()">🏆 NAJBOLJI REZULTAT</button><button class="btn" onclick="toggleSound()" id="sound">🔊 Zvuk uključen</button></div></section>
 <section id="game" class="hiddenScreen"><div class="header"><div><span id="progress"></span> · <span id="earned"></span></div><button class="btn" onclick="quit()">ODUSTANI</button></div><div class="tools"><button class="btn" id="fifty" onclick="help50()">50:50</button><button class="btn" id="phone" onclick="helpPhone()">☎ Pozovi</button><button class="btn" id="audience" onclick="helpAudience()">♟ Publika</button><button class="btn" onclick="toggleSound()">♫ Zvuk</button></div><div class="layout"><div><div class="question" id="question"></div><div class="answers" id="answers"></div><p class="center" id="feedback" aria-live="polite"></p></div><div class="ladder" id="ladder"></div></div></section>
 
